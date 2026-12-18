@@ -2,6 +2,7 @@ import { useContext, useState, useEffect } from "react";
 import { lobbyContext } from "./LobbyContext";
 import { useParams, useNavigate } from "react-router-dom";
 import { publish, disconnect } from "./StompActions";
+import { SquareArrowLeftExit } from "lucide-react";
 
 /**
  * The Header component is responsible for showing the header message which contains the seconds left for certain phases,
@@ -78,7 +79,7 @@ function Header() {
     }
 
     return (
-        <div>
+        <div className="relative flex flex-row border border-white rounded-sm w-full h-full bg-white text-gray-800 select-none">
             <button
                 onClick={() => {
                     publish<null>(`/api/lobbies/${lobbyId}/leave`, null);
@@ -86,11 +87,15 @@ function Header() {
                     navigate("/");
                 }}
             >
-                leave lobby
+                <SquareArrowLeftExit className="h-[50px] w-[50px] hover:scale-[1.05] hover:text-red-600 active:scale-[0.95] transition" />
             </button>
 
-            <p> Round count: {lobbyState.roundCount}</p>
-            <p>{headerMessage}</p>
+            <p className="pl-[10px] self-center text-3xl">
+                Round {lobbyState.roundCount}
+            </p>
+            <p className="absolute w-full h-full flex items-center justify-center text-2xl">
+                {headerMessage}
+            </p>
         </div>
     );
 }

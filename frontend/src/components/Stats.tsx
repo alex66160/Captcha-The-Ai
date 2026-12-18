@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { subscribe } from "./StompActions.ts";
+import { useParams } from "react-router-dom";
 
 type StatsBroadcast = { totalPlayerCount: number; totalLobbyCount: number };
 
@@ -11,6 +12,7 @@ type StatsBroadcast = { totalPlayerCount: number; totalLobbyCount: number };
 function Stats() {
     const [totalPlayerCount, setTotalPlayerCount] = useState(0);
     const [totalLobbyCount, setTotalLobbyCount] = useState(0);
+    const lobbyId = useParams().lobbyId;
 
     useEffect(() => {
         const statsSubscription = subscribe("/topic/stats", (message) => {
@@ -26,7 +28,8 @@ function Stats() {
 
     return (
         <p>
-            Total Players: {totalPlayerCount} Total Lobbies: {totalLobbyCount}
+            Total Players: {totalPlayerCount} Total Lobbies: {totalLobbyCount}{" "}
+            Lobby Id: {lobbyId}
         </p>
     );
 }

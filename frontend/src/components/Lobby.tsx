@@ -36,21 +36,23 @@ function Lobby() {
     return lobbyState === null ? (
         <LoadingScreen />
     ) : (
-        <div className="grid grid-cols-[240px_1fr_240px] grid-rows-[64px_1fr_64px] gap-2 p-10 w-screen h-screen overflow-hidden">
-            <div className="col-start-1 col-end-4 row-start-1 row-end-2 border border-gray-300">
-                <Header />
-            </div>
-            <div className="col-start-1 col-end-2 row-start-2 row-end-3 border border-gray-300">
-                <PlayerList />
-            </div>
-            <div className="col-start-2 col-end-3 row-start-2 row-end-3 border border-gray-300">
-                <GameScreen />
-            </div>
-            <div className="col-start-3 col-end-4 row-start-2 row-end-3 border border-gray-300">
-                <ChatBox />
-            </div>
-            <div className="col-start-3 col-end-4 row-start-3 row-end-4 border border-gray-300">
-                <Stats />
+        <div className="flex items-center justify-center w-screen h-screen overflow-hidden">
+            <div className="grid grid-cols-[200px_1fr_250px] grid-rows-[64px_1fr_64px] gap-1 min-h-[500px] min-w-[900px] max-h-[700px] max-w-[1100px] h-screen w-screen">
+                <div className="col-start-1 col-end-4 row-start-1 row-end-2 border border-gray-300">
+                    <Header />
+                </div>
+                <div className="col-start-1 col-end-2 row-start-2 row-end-3 border border-gray-300">
+                    <PlayerList />
+                </div>
+                <div className="col-start-2 col-end-3 row-start-2 row-end-3 border border-gray-300">
+                    <GameScreen />
+                </div>
+                <div className="col-start-3 col-end-4 row-start-2 row-end-3 border border-gray-300">
+                    <ChatBox />
+                </div>
+                <div className="col-start-3 col-end-4 row-start-3 row-end-4 border border-gray-300">
+                    <Stats />
+                </div>
             </div>
         </div>
     );

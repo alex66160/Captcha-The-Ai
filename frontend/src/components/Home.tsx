@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { subscribe, publish, getSessionId, connect } from "./StompActions.ts";
 import { useNavigate, useLocation } from "react-router-dom";
+import { X } from "lucide-react";
 
 type LobbyIdResponse = { lobbyId: number };
 type JoinLobbyByIdRequest = { lobbyPassword: string | null };
@@ -261,7 +262,7 @@ function Home() {
                                 setDisplayJoinLobbyByIdForm(false);
                             }}
                         >
-                            x
+                            <X className="hover:scale-[1.15] active:scale-[0.85] transition" />
                         </button>
                         <input
                             className="
@@ -357,7 +358,7 @@ function Home() {
                                 setDisplayCreateLobbyForm(false);
                             }}
                         >
-                            x
+                            <X className="hover:scale-[1.15] active:scale-[0.85] transition" />
                         </button>
                         <input
                             className="
