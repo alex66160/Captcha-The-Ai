@@ -243,7 +243,7 @@ function Home() {
                         md:rounded-md 
                         bg-blue-500
                      
-                        w-[clamp(250px,35vw,800px)]
+                        w-[clamp(250px,30vw,600px)]
                         aspect-[1.75/1] 
                         relative"
                         onSubmit={(event) => {
@@ -339,7 +339,7 @@ function Home() {
                         md:rounded-md 
                         bg-blue-500
                      
-                        w-[clamp(250px,35vw,800px)]
+                        w-[clamp(250px,30vw,600px)]
                         aspect-[1.75/1] 
                         relative"
                         onSubmit={(event) => {

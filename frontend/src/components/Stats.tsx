@@ -26,8 +26,7 @@ function Stats() {
 
     return (
         <p>
-            TOTAL PLAYER COUNT: {totalPlayerCount} TOTAL LOBBY COUNT:{" "}
-            {totalLobbyCount}
+            Total Players: {totalPlayerCount} Total Lobbies: {totalLobbyCount}
         </p>
     );
 }
