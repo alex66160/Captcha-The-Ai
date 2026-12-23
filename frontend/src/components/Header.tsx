@@ -136,7 +136,7 @@ function Header() {
     }, [isMuted]);
 
     return (
-        <div className="relative flex flex-row border border-white rounded-sm w-full h-full bg-white text-gray-800 select-none">
+        <div className="relative flex flex-row border border-2 border-slate-300 rounded-sm w-full h-full bg-white text-gray-800 select-none">
             <button
                 onClick={() => {
                     publish<null>(`/api/lobbies/${lobbyId}/leave`, null);
