@@ -1,12 +1,21 @@
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState, useEffect, useRef } from "react";
 import { lobbyContext } from "./LobbyContext";
 import { useParams, useNavigate } from "react-router-dom";
 import { publish, disconnect } from "./StompActions";
-import { SquareArrowLeftExit } from "lucide-react";
+import { SquareArrowLeftExit, VolumeX, Volume2 } from "lucide-react";
+
+import answerTheme from "../assets/music/answer_theme.wav";
+import discussTheme from "../assets/music/discuss_theme.wav";
+import loseTheme from "../assets/music/lose_theme.wav";
+import questionTheme from "../assets/music/question_theme.wav";
+import startingTheme from "../assets/music/starting_theme.wav";
+import votingTheme from "../assets/music/voting_theme.wav";
+import winTheme from "../assets/music/win_theme.wav";
 
 /**
  * The Header component is responsible for showing the header message which contains the seconds left for certain phases,
- * the round count, as well as allowing players to leave a lobby.
+ * the round count, as well as allowing players to leave a lobby. The Header is also responsible for managing which song is
+ * playing based off the current phase.
  * @author Alex Liu
  */
 function Header() {
@@ -46,37 +55,82 @@ function Header() {
             clearInterval(phaseEndTimeInterval);
         };
     }, [lobbyState.phaseEndTime]);
-    let headerMessage = "";
 
+    // Let headerMessage be a regular variable since its state is derived from lobbyState already, no need for useState
+    // since it will make everything render twice
+    let headerMessage = "";
+    let audioToPlay = "";
     switch (lobbyState.lobbyPhase) {
         case "STARTING":
             headerMessage = `Game begins in ${secondsLeftForPhase} seconds`;
+            audioToPlay = startingTheme;
             break;
         case "QUESTION":
             headerMessage = `Question writing ends in ${secondsLeftForPhase} seconds`;
+            audioToPlay = questionTheme;
             break;
         case "ANSWER":
             headerMessage = `Answer writing ends in ${secondsLeftForPhase} seconds`;
+            audioToPlay = answerTheme;
             break;
         case "DISCUSS":
             headerMessage = `Discussion ends in ${secondsLeftForPhase} seconds`;
+            audioToPlay = discussTheme;
             break;
         case "VOTING":
             headerMessage = `Voting ends in ${secondsLeftForPhase} seconds`;
+            audioToPlay = votingTheme;
             break;
         case "AI_PLAYER_WON":
             headerMessage = `Next game begins in ${secondsLeftForPhase} seconds`;
+            audioToPlay = loseTheme;
             break;
         case "AI_PLAYER_FAILED_TO_RESPOND":
             headerMessage = `Game restarts in ${secondsLeftForPhase} seconds`;
+            audioToPlay = winTheme;
             break;
         case "HUMAN_PLAYERS_WON":
-            headerMessage = `Game restarts in ${secondsLeftForPhase} seconds`;
+            headerMessage = `Next game begins in ${secondsLeftForPhase} seconds`;
+            audioToPlay = winTheme;
             break;
         case "NOT_ENOUGH_PLAYERS":
             headerMessage = `Game restarts in ${secondsLeftForPhase} seconds`;
+            audioToPlay = loseTheme;
             break;
     }
+
+    // We use an audio reference so that we are able to mute it and for cleanup.
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+    const [isMuted, setMuted] = useState(false);
+
+    // We use audioToPlay instead of lobbyPhase as the depency here since we have more phases than
+    // audio tracks, and so that we only change the audio when necessary. This also allows
+    // us to let the audio pass over to other phases.
+    useEffect(() => {
+        if (audioToPlay === "") {
+            return;
+        } else {
+            const audio = new Audio(audioToPlay);
+            audio.loop = true;
+            audio.play();
+
+            audioRef.current = audio;
+        }
+        // Since audio is treated as a regular element, we need to
+        // explicitly pause it and set as null or else it keeps playing
+        return () => {
+            if (audioToPlay != "") {
+                audioRef.current?.pause();
+                audioRef.current = null;
+            }
+        };
+    }, [audioToPlay]);
+
+    useEffect(() => {
+        if (audioRef.current != null) {
+            audioRef.current.muted = isMuted;
+        }
+    }, [isMuted]);
 
     return (
         <div className="relative flex flex-row border border-white rounded-sm w-full h-full bg-white text-gray-800 select-none">
@@ -96,6 +150,18 @@ function Header() {
             <p className="absolute w-full h-full flex items-center justify-center text-2xl">
                 {headerMessage}
             </p>
+
+            <button
+                onClick={() => {
+                    setMuted((prev) => !prev);
+                }}
+            >
+                {isMuted ? (
+                    <VolumeX className="h-[50px] w-[50px] hover:scale-[1.05] hover:text-gray-600 active:scale-[0.95] transition" />
+                ) : (
+                    <Volume2 className="h-[50px] w-[50px] hover:scale-[1.05] hover:text-gray-600 active:scale-[0.95] transition" />
+                )}
+            </button>
         </div>
     );
 }
