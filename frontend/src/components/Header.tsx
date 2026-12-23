@@ -110,21 +110,24 @@ function Header() {
         if (audioToPlay === "") {
             return;
         } else {
-            const audio = new Audio(audioToPlay);
-            audio.loop = true;
-            audio.play();
-
-            audioRef.current = audio;
-        }
-        // Since audio is treated as a regular element, we need to
-        // explicitly pause it and set as null or else it keeps playing
-        return () => {
-            if (audioToPlay != "") {
-                audioRef.current?.pause();
-                audioRef.current = null;
+            if (audioRef.current !== null) {
+                audioRef.current.pause();
+            } else {
+                audioRef.current = new Audio();
             }
-        };
+            audioRef.current.src = audioToPlay;
+            audioRef.current.loop = true;
+            audioRef.current.play();
+        }
     }, [audioToPlay]);
+
+    // Use a separate useEffect to pause the music if we leave a lobby
+    useEffect(() => {
+        return () => {
+            audioRef.current?.pause();
+            audioRef.current = null;
+        };
+    }, []);
 
     useEffect(() => {
         if (audioRef.current != null) {
@@ -147,21 +150,22 @@ function Header() {
             <p className="pl-[10px] self-center text-3xl">
                 Round {lobbyState.roundCount}
             </p>
-            <p className="absolute w-full h-full flex items-center justify-center text-2xl">
+            <p className="pointer-events-none absolute w-full h-full flex items-center justify-center text-2xl">
                 {headerMessage}
             </p>
-
-            <button
-                onClick={() => {
-                    setMuted((prev) => !prev);
-                }}
-            >
-                {isMuted ? (
-                    <VolumeX className="h-[50px] w-[50px] hover:scale-[1.05] hover:text-gray-600 active:scale-[0.95] transition" />
-                ) : (
-                    <Volume2 className="h-[50px] w-[50px] hover:scale-[1.05] hover:text-gray-600 active:scale-[0.95] transition" />
-                )}
-            </button>
+            <div className="flex-1 flex justify-end items-center pr-[10px]">
+                <button
+                    onClick={() => {
+                        setMuted((prev) => !prev);
+                    }}
+                >
+                    {isMuted ? (
+                        <VolumeX className="h-[50px] w-[50px] hover:scale-[1.05] hover:text-gray-600 active:scale-[0.95] transition" />
+                    ) : (
+                        <Volume2 className="h-[50px] w-[50px] hover:scale-[1.05] hover:text-gray-600 active:scale-[0.95] transition" />
+                    )}
+                </button>
+            </div>
         </div>
     );
 }
