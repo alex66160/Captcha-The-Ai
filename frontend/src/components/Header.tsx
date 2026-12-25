@@ -147,10 +147,10 @@ function Header() {
                 <SquareArrowLeftExit className="h-[50px] w-[50px] hover:scale-[1.05] hover:text-red-600 active:scale-[0.95] transition" />
             </button>
 
-            <p className="pl-[10px] self-center text-3xl">
+            <p className="pl-[10px] self-center text-2xl">
                 Round {lobbyState.roundCount}
             </p>
-            <p className="pointer-events-none absolute w-full h-full flex items-center justify-center text-2xl">
+            <p className="pointer-events-none absolute w-full h-full flex items-center justify-center text-xl">
                 {headerMessage}
             </p>
             <div className="flex-1 flex justify-end items-center pr-[10px]">

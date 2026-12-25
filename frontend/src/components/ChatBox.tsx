@@ -9,7 +9,17 @@ type SentChatMessageBroadcast = { playerName: string; message: string };
 // We need separate message types so that our ui can display different styling depending on what kind of message it is.
 type MessageType = "ALIVE_PLAYER" | "SPECTATOR_PLAYER" | "ERROR";
 
-type ChatMessage = { message: string; messageType: MessageType };
+const messageStyles: Record<MessageType, string> = {
+    ALIVE_PLAYER: "text-gray-800",
+    SPECTATOR_PLAYER: "text-gray-500",
+    ERROR: "text-red-400",
+};
+
+type ChatMessage = {
+    playerName: string | null;
+    message: string;
+    messageType: MessageType;
+};
 type ChatCooldownErrorResponse = { timeLeftOnCooldown: number };
 
 const MAX_CHAT_MESSAGES_TO_DISPLAY = 20;
@@ -46,6 +56,7 @@ function ChatBox() {
                     JSON.parse(message.body);
 
                 const chatMessage: ChatMessage = {
+                    playerName: null,
                     message: `Please wait ${chatCooldownErrorResponse.timeLeftOnCooldown} seconds before sending another message.`,
                     messageType: "ERROR",
                 };
@@ -74,7 +85,8 @@ function ChatBox() {
                     JSON.parse(message.body);
 
                 const chatMessage: ChatMessage = {
-                    message: `${sentChatMessageBroadcast.playerName}: ${sentChatMessageBroadcast.message}`,
+                    playerName: `${sentChatMessageBroadcast.playerName}`,
+                    message: `${sentChatMessageBroadcast.message}`,
                     messageType: "ALIVE_PLAYER",
                 };
                 // This just limits all messages displayed in the chatbox to 20.
@@ -98,12 +110,13 @@ function ChatBox() {
         let spectatorChatSubscription: StompSubscription | null = null;
         if (currentPlayerStatus === "SPECTATOR") {
             spectatorChatSubscription = subscribe(
-                `/topic/lobbies/${lobbyId}/spectator/chat-messages`,
+                `/topic/lobbies/${lobbyId}/spectators/chat-messages`,
                 (message) => {
                     const sentChatMessageBroadcast: SentChatMessageBroadcast =
                         JSON.parse(message.body);
                     const chatMessage: ChatMessage = {
-                        message: `${sentChatMessageBroadcast.playerName}: ${sentChatMessageBroadcast.message}`,
+                        playerName: `${sentChatMessageBroadcast.playerName}`,
+                        message: `${sentChatMessageBroadcast.message}`,
                         messageType: "SPECTATOR_PLAYER",
                     };
                     // This just limits all messages displayed in the chatbox to 20.
@@ -124,10 +137,21 @@ function ChatBox() {
     }, [currentPlayerStatus, lobbyId]);
 
     return (
-        <div>
-            {chatMessages.map((chatMessage) => (
-                <p>{chatMessage.message + " " + chatMessage.messageType}</p>
-            ))}
+        <div className="flex flex-col justify-between w-full h-full bg-white rounded-sm border border-2 border-slate-300 text-gray-800">
+            <div>
+                {chatMessages.map((chatMessage) => (
+                    <p
+                        className={`text-[15px] break-words ${messageStyles[chatMessage.messageType]}`}
+                    >
+                        {chatMessage.playerName !== null && (
+                            <span className="font-bold">
+                                {chatMessage.playerName}:{" "}
+                            </span>
+                        )}
+                        {chatMessage.message}
+                    </p>
+                ))}
+            </div>
 
             <form
                 onSubmit={(event) => {
@@ -139,17 +163,29 @@ function ChatBox() {
                     setMessageToSend("");
                 }}
             >
-                <input
-                    type="text"
-                    value={messageToSend}
-                    maxLength={100}
-                    disabled={
-                        lobbyState.lobbyPhase === "INTERMISSION" ||
-                        lobbyState.lobbyPhase === "STARTING"
-                    }
-                    onChange={(event) => setMessageToSend(event.target.value)}
-                />
-                <p>{messageToSend.length}</p>
+                <div className="relative">
+                    <input
+                        className="pr-8 w-full border-2 border-gray-200 rounded-sm focus:outline-none focus:border-blue-200"
+                        type="text"
+                        value={messageToSend}
+                        placeholder={"Enter Chat Message"}
+                        maxLength={100}
+                        disabled={
+                            lobbyState.lobbyPhase === "INTERMISSION" ||
+                            lobbyState.lobbyPhase === "STARTING"
+                        }
+                        onChange={(event) =>
+                            setMessageToSend(event.target.value)
+                        }
+                    />
+                    {/** For positioning the counter, dont use h-full, as with h-full the child sets its own height
+                     * depending on the parent height, but the parent height is unknown, so it becomes h-auto
+                     * and so h-full will not work properly.
+                     */}
+                    <p className="text-[15px] absolute inset-y-0 right-2 flex items-center">
+                        {messageToSend.length}
+                    </p>
+                </div>
             </form>
         </div>
     );

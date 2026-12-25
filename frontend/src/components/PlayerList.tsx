@@ -24,11 +24,11 @@ function PlayerList() {
             {players.map((player, index) => (
                 <div className="p-1 flex flex-row items-center justify-between">
                     {player.isSelf ? (
-                        <p className="pl-1 text-blue-500 text-xl" key={index}>
+                        <p className="pl-1 text-blue-500 text-lg" key={index}>
                             {player.playerName} (You)
                         </p>
                     ) : (
-                        <p className="pl-1 text-xl" key={index}>
+                        <p className="pl-1 text-lg" key={index}>
                             {player.playerName}
                         </p>
                     )}

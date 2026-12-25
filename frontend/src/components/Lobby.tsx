@@ -37,7 +37,7 @@ function Lobby() {
         <LoadingScreen />
     ) : (
         <div className="flex items-center justify-center w-screen h-screen overflow-hidden">
-            <div className="grid grid-cols-[200px_1fr_250px] grid-rows-[64px_1fr_64px] gap-1 min-h-[500px] min-w-[900px] max-h-[700px] max-w-[1100px] h-screen w-screen">
+            <div className="grid grid-cols-[200px_1fr_300px] grid-rows-[64px_1fr_64px] gap-1 min-h-[500px] min-w-[900px] max-h-[700px] max-w-[1200px] h-screen w-screen">
                 <div className="col-start-1 col-end-4 row-start-1 row-end-2">
                     <Header />
                 </div>
