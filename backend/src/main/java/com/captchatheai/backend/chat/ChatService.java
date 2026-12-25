@@ -117,16 +117,19 @@ public class ChatService {
 					chatHistory.removeFirst();
 				}
 				chatHistory.addLast(chatMessage);
-				// Broadcast messages that are made by alive players to the default chat, but do
+				// Broadcast messages that are made by alive players to the default chat and to
+				// spectators, but do
 				// not broadcast messages made by spectators to the default chat.
 				messagingTemplate.convertAndSend("/topic/lobbies/" + lobbyId + "/chat-messages",
 						sentChatMessageBroadcast);
-			}
 
-			// Messages that are made by either alive players or spectators should be seen
-			// by spectators.
-			messagingTemplate.convertAndSend("/topic/lobbies/" + lobbyId + "/spectators/chat-messages",
-					sentChatMessageBroadcast);
+			}
+			if (playerStatus == PlayerStatus.SPECTATOR) {
+				// Messages that are made by spectators should be seen
+				// by spectators.
+				messagingTemplate.convertAndSend("/topic/lobbies/" + lobbyId + "/spectators/chat-messages",
+						sentChatMessageBroadcast);
+			}
 
 			log.info("Lobby Id: {}, Player Id: {}, Player State: {}, Chat message was successfully sent out.", lobbyId,
 					playerId, playerStatus);
